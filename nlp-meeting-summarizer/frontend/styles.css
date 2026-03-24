@@ -1,0 +1,119 @@
+body {
+    font-family: Arial, sans-serif;
+}
+body {
+    font-family: "Segoe UI", sans-serif;
+  }
+  /* ========================
+   GLOBAL THEME
+=========================*/
+body {
+  background: radial-gradient(circle at top, #0d0d0d, #000);
+  color: #e6e6e6;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Title */
+.app-title {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #00eaff;
+  text-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+}
+
+/* ========================
+   GLASS CARD
+=========================*/
+.glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 0;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 25px rgba(0, 255, 255, 0.05);
+  transition: 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 35px rgba(0, 255, 255, 0.12);
+}
+
+/* ========================
+   SECTION HEADERS
+=========================*/
+.section-header {
+  padding: 12px 18px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border-radius: 16px 16px 0 0;
+  color: white;
+  letter-spacing: 0.5px;
+}
+
+.purple { background: linear-gradient(90deg, #8e2de2, #4a00e0); }
+.cyan   { background: linear-gradient(90deg, #00eaff, #007bff); }
+.green  { background: linear-gradient(90deg, #00ff9d, #00995c); }
+.yellow { background: linear-gradient(90deg, #ffdd00, #ff9900); }
+
+/* ========================
+   TEXT OUTPUT
+=========================*/
+.text-output {
+  font-size: 1rem;
+  color: #bfbfbf;
+  white-space: pre-wrap;
+}
+
+/* ========================
+   INPUTS & BUTTONS
+=========================*/
+.styled-input {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff !important;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.styled-input::file-selector-button {
+  background: #4a00e0;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Neon Buttons */
+.neon-btn-purple {
+  background: #6a00ff;
+  color: white;
+  box-shadow: 0 0 15px rgba(138, 43, 226, 0.6);
+  transition: 0.3s;
+}
+
+.neon-btn-purple:hover {
+  box-shadow: 0 0 25px rgba(138, 43, 226, 0.9);
+}
+
+.neon-btn-red {
+  background: #ff003c;
+  color: white;
+  box-shadow: 0 0 15px rgba(255, 0, 60, 0.5);
+}
+
+.neon-btn-red:hover {
+  box-shadow: 0 0 25px rgba(255, 0, 60, 0.8);
+}
+
+/* ========================
+   LIST ITEMS
+=========================*/
+.list-group-item {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  border: none;
+  margin-bottom: 6px;
+  border-radius: 8px;
+}

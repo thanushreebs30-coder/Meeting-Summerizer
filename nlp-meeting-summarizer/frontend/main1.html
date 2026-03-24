@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NLP Meeting Summarizer — AI Dashboard</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    /* -------------------------------
+   Variables & base
+---------------------------------*/
+:root{
+  --bg: #f5f2ee;
+  --card: rgba(255,255,255,0.9);
+  --muted: #6b6b6b;
+  --accent1: #8e2de2; /* purple */
+  --accent2: #00eaff; /* cyan */
+  --glass-border: rgba(255,255,255,0.6);
+  --text: #1b1b1b;
+}
+
+[data-theme="dark"]{
+  --bg: #0b0b10;
+  --card: rgba(18,18,20,0.75);
+  --muted: #9aa0a6;
+  --glass-border: rgba(255,255,255,0.06);
+  --text: #eef0f2;
+}
+
+/* page bg & blobs */
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  position:relative;
+  transition: background .35s ease, color .35s ease;
+}
+
+/* Topbar */
+.topbar{
+  position: sticky;
+  top:0;
+  z-index:40;
+  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.45));
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+[data-theme="dark"] .topbar{
+  background: linear-gradient(180deg, rgba(12,12,14,0.6), rgba(12,12,14,0.35));
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.topbar-inner{ padding:14px 0; display:flex; align-items:center; justify-content:space-between; }
+
+/* brand */
+.brand .logo-circle{
+  width:40px; height:40px; border-radius:10px;
+  background: linear-gradient(135deg,var(--accent1),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  color:white; font-weight:700; box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+.brand-title{ font-weight:700; font-size:1.05rem; color:var(--text); }
+.brand-sub{ font-size:0.8rem; color:var(--muted); }
+
+/* topbar buttons */
+.btn-neon{ background: linear-gradient(90deg,var(--accent1),var(--accent2)); color:#fff; border:none; box-shadow:0 10px 30px rgba(0,0,0,0.12); }
+.btn-neon:hover{ transform: translateY(-2px); transition: .2s; }
+
+/* page title */
+.page-title{ font-size:1.6rem; color:var(--text); margin-bottom:1rem; }
+
+/* blobs */
+.blob{ position:absolute; width:520px; height:520px; border-radius:50%; filter: blur(120px); opacity:0.55; z-index:-1; }
+.blob-1{ top:-100px; left:-120px; background: radial-gradient(circle,#d6b4ff,#ad80ff); animation: floatA 14s ease-in-out infinite alternate; }
+.blob-2{ top:160px; right:-120px; background: radial-gradient(circle,#ffb07c,#ff8f50); animation: floatB 16s ease-in-out infinite alternate; }
+.blob-3{ bottom:-120px; left:15%; background: radial-gradient(circle,#fff199,#f4d84a); animation: floatC 18s ease-in-out infinite alternate; }
+@keyframes floatA{ to{ transform: translate(40px, 60px) } } 
+@keyframes floatB{ to{ transform: translate(-30px, -50px) } } 
+@keyframes floatC{ to{ transform: translate(20px, -40px) } }
+
+/* glass card */
+.glass{
+  background: var(--card);
+  border-radius:14px;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 10px 30px rgba(13,13,13,0.06);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.glass:hover{ transform: translateY(-6px); box-shadow: 0 20px 45px rgba(13,13,13,0.08); }
+
+/* section title */
+.section-title{ color:var(--accent1); font-weight:700; margin-bottom:8px; }
+
+/* content boxes */
+.content-box{
+  background: #fff; color:#111;
+  border-radius:10px; padding:14px; min-height:84px;
+  border:1px solid #efefef; box-shadow: 0 6px 18px rgba(22,22,22,0.03);
+}
+[data-theme="dark"] .content-box{
+  background: rgba(255,255,255,0.03); color:var(--text); border:1px solid rgba(255,255,255,0.03);
+}
+
+/* wordcount small line */
+.wordline, .wordcount{ color:var(--muted); margin-top:8px; font-weight:600; }
+
+/* skeleton loaders */
+.content-loading .skeleton{ display:block; height:12px; border-radius:6px; background: linear-gradient(90deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02), rgba(0,0,0,0.06)); opacity:0.7; margin-top:10px; }
+.skeleton-lines{ height:80px; background: linear-gradient(90deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02), rgba(0,0,0,0.06)); border-radius:8px; }
+.skeleton-text{ height:14px; width:80%; }
+[data-theme="dark"] .skeleton{ background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01), rgba(255,255,255,0.02)); }
+
+/* AI bot floating */
+.ai-bot{
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  width:62px; height:62px; border-radius:16px;
+  box-shadow: 0 14px 30px rgba(13,13,13,0.18);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:60;
+  animation: bob 4s infinite ease-in-out;
+  background: linear-gradient(135deg,var(--accent1),var(--accent2));
+}
+.ai-bot svg{ filter: drop-shadow(0 8px 20px rgba(0,0,0,0.18)); }
+@keyframes bob{ 0%{ transform: translateY(0)} 50%{ transform: translateY(-8px)} 100%{ transform: translateY(0)} }
+
+/* small toggle switch */
+.switch { position: relative; display:inline-block; width:44px; height:26px; }
+.switch input { display:none; }
+.slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.06); border-radius:34px; transition:.2s; }
+.slider:before { position:absolute; content:""; height:20px; width:20px; left:4px; top:3px; background:white; border-radius:50%; transition:.2s; box-shadow:0 6px 16px rgba(0,0,0,0.12); }
+input:checked + .slider { background: linear-gradient(90deg,var(--accent1),var(--accent2)); }
+input:checked + .slider:before { transform: translateX(18px); }
+
+/* small utilities */
+.small { font-size:0.9rem; color:var(--muted); }
+.container{ max-width:1180px; }
+.btn-outline-light{ color:var(--text); border-color:rgba(0,0,0,0.06); }
+
+  </style>
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top navigation (Cohere-like) -->
+  <header class="topbar">
+    <div class="topbar-inner container d-flex align-items-center justify-content-between">
+      <div class="brand d-flex align-items-center">
+        <div class="logo-circle">AI</div>
+        <div class="brand-text ms-3">
+          <div class="brand-title">NLP Summarizer</div>
+          <div class="brand-sub">Real-time meeting intelligence</div>
+        </div>
+      </div>
+
+      <div class="controls d-flex align-items-center">
+        <div class="me-3">
+          <label class="switch">
+            <input id="themeToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button id="tryBtn" class="btn btn-outline-light btn-sm me-2">Try Demo</button>
+        <button id="signBtn" class="btn btn-neon btn-sm">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <main class="container py-5">
+    <h1 class="page-title text-center mb-4">🧠 AI Meeting Summarizer</h1>
+
+    <div class="row g-4">
+      <!-- Left column -->
+      <div class="col-lg-5">
+        <div class="glass p-4 mb-4">
+          <h3 class="section-title">🎤 Upload Audio</h3>
+
+          <input id="audioInput" type="file" accept="audio/*" class="form-control my-3" />
+          <div class="d-flex gap-2 align-items-center">
+            <button id="submitBtn" class="btn btn-primary">Submit Audio</button>
+            <button id="downloadBtn" class="btn btn-outline-light">Download PDF</button>
+            <div id="statusBadge" class="badge bg-light text-dark ms-3 d-none">Processing…</div>
+          </div>
+
+          <hr class="my-4" />
+
+          <div class="small text-muted">
+            Pro tip: upload MP3/WAV for best results. Live updates appear here when processing finishes.
+          </div>
+        </div>
+
+        <div class="glass p-3">
+          <h4 class="section-title">Action Items</h4>
+          <div id="actionItems" class="mt-3 content-box">No action items yet.</div>
+          <div class="mt-2 text-muted wordline">Word Count: <span id="actionCount">0</span></div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div class="col-lg-7">
+        <div class="glass p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h4 class="section-title">Live Summary</h4>
+            <div class="text-muted small">Word Count: <span id="summaryCount">0</span></div>
+          </div>
+
+          <div id="summaryWrap" class="content-box content-loading">
+            <div id="summary" class="content-text">Waiting for summary...</div>
+            <div class="skeleton skeleton-text mt-2"></div>
+          </div>
+        </div>
+
+        <div class="glass p-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h4 class="section-title">Transcript</h4>
+            <div class="text-muted small">Word Count: <span id="transcriptCount">0</span></div>
+          </div>
+
+          <div id="transcriptWrap" class="content-box content-loading">
+            <pre id="transcript" class="content-text">Waiting for transcript...</pre>
+            <div class="skeleton skeleton-lines mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating AI Bot -->
+  <div id="aiBot" class="ai-bot" title="Ask the Summarizer">
+    <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stop-color="#8e2de2"/>
+          <stop offset="1" stop-color="#00eaff"/>
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="22" r="18" fill="url(#g1)"></circle>
+      <g fill="#fff">
+        <circle cx="18" cy="18" r="2.2"></circle>
+        <circle cx="30" cy="18" r="2.2"></circle>
+        <path d="M16 28c1.8 2.2 4.7 3.6 8 3.6s6.2-1.4 8-3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
+      </g>
+    </svg>
+  </div>
+
+  <!-- App script -->
+  <script src="app.js">
+    // -----------------------------
+// Application JS (merged + enhanced)
+// -----------------------------
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Elements
+  const transcriptEl = document.getElementById("transcript");
+  const summaryEl = document.getElementById("summary");
+  const actionItemsContainer = document.getElementById("actionItems");
+  const audioInput = document.getElementById("audioInput");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusBadge = document.getElementById("statusBadge");
+  const summaryWrap = document.getElementById("summaryWrap");
+  const transcriptWrap = document.getElementById("transcriptWrap");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const aiBot = document.getElementById("aiBot");
+  const themeToggle = document.getElementById("themeToggle");
+
+  if (!transcriptEl || !summaryEl || !actionItemsContainer || !submitBtn || !audioInput) {
+    console.error("❌ Missing DOM elements.");
+    return;
+  }
+
+  // local state
+  let lastTranscript = transcriptEl.innerText || "";
+  let lastSummary = summaryEl.innerText || "";
+  let lastActionItems = [];
+
+  const hasText = v => typeof v === "string" && v.trim().length > 0;
+
+  // Load theme from localStorage
+  const userTheme = localStorage.getItem("nls_theme") || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light");
+  setTheme(userTheme);
+  themeToggle.checked = (userTheme === "dark");
+  themeToggle.addEventListener("change", () => {
+    setTheme(themeToggle.checked ? "dark" : "light");
+  });
+
+  // Theme helper
+  function setTheme(name) {
+    if (name === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("nls_theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("nls_theme", "light");
+    }
+  }
+
+  // -----------------------
+  // WebSocket (live updates)
+  // -----------------------
+  // NOTE: replace URL if your backend listens elsewhere
+  let wsUrl = "ws://127.0.0.1:8000/ws";
+  try {
+    const socket = new WebSocket(wsUrl);
+
+    socket.onopen = () => console.log("✅ WebSocket connected to backend.");
+    socket.onerror = err => console.error("❌ WebSocket error:", err);
+    socket.onclose = ev => console.warn("⚠️ WebSocket connection closed.", ev);
+
+    socket.onmessage = (event) => {
+      console.debug("WS raw message:", event.data);
+      let payload;
+      try { payload = JSON.parse(event.data); } 
+      catch (err) { payload = { transcript: String(event.data) }; }
+
+      // ignore empty heartbeat messages
+      if (isEmptyPayload(payload)) return;
+      updateDisplayPartial(payload);
+    };
+  } catch (e) {
+    console.warn("WebSocket not available:", e);
+  }
+
+  function isEmptyPayload(p) {
+    if (p === null || p === undefined) return true;
+    if (typeof p === "object") {
+      const keys = Object.keys(p);
+      if (keys.length === 0) return true;
+      return keys.every(k => {
+        const v = p[k];
+        if (v === null || v === undefined) return true;
+        if (typeof v === "string") return v.trim() === "";
+        if (Array.isArray(v)) return v.length === 0;
+        if (typeof v === "object") return Object.keys(v).length === 0;
+        return false;
+      });
+    }
+    if (typeof p === "string") return p.trim() === "";
+    return false;
+  }
+
+  // -----------------------
+  // Submit audio (REST)
+  // -----------------------
+  submitBtn.addEventListener("click", async () => {
+    if (!audioInput.files.length) {
+      alert("Please select an audio file first.");
+      return;
+    }
+
+    const file = audioInput.files[0];
+    const formData = new FormData();
+    formData.append("file", file);
+
+    // show skeleton loaders & status
+    showLoading(true);
+
+    // reset last values
+    lastTranscript = "";
+    lastSummary = "";
+    lastActionItems = [];
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Processing...";
+
+    try {
+      console.log("📤 Sending audio file to backend:", file.name);
+      const resp = await fetch("http://127.0.0.1:8000/process-audio/", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!resp.ok) throw new Error("Failed to process audio file.");
+
+      const data = await resp.json();
+      console.log("✅ Received response:", data);
+      updateDisplayPartial(data);
+
+      // optional feedback
+      statusBadge.classList.remove("d-none");
+      statusBadge.innerText = "Done ✓";
+      setTimeout(()=> statusBadge.classList.add("d-none"), 1800);
+
+    } catch (err) {
+      console.error("Error:", err);
+      alert("Error processing the audio file. Check backend logs.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Submit Audio";
+      showLoading(false);
+    }
+  });
+
+  // -----------------------
+  // Update only provided fields
+  // -----------------------
+  function updateDisplayPartial(data) {
+    // Transcript
+    if (hasText(data.transcript)) {
+      lastTranscript = data.transcript;
+      transcriptEl.innerText = lastTranscript;
+    }
+
+    // Summary
+    if (hasText(data.summary)) {
+      lastSummary = data.summary;
+      summaryEl.innerText = lastSummary;
+    }
+
+    // Action items
+    if (Array.isArray(data.action_items) && data.action_items.length > 0) {
+      lastActionItems = data.action_items.slice();
+      renderActionItems(lastActionItems);
+    } else if (Object.prototype.hasOwnProperty.call(data, "action_items")) {
+      actionItemsContainer.innerHTML = `<p class="small text-muted">No action items identified.</p>`;
+      lastActionItems = [];
+    }
+
+    // update word counts
+    updateWordCounts();
+  }
+
+  // -----------------------
+  // Render action items
+  // -----------------------
+  function renderActionItems(items) {
+    actionItemsContainer.innerHTML = "";
+    const ul = document.createElement("ul");
+    ul.className = "list-group";
+
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "list-group-item";
+      if (typeof item === "string") {
+        li.innerText = item;
+      } else {
+        const person = item.person || item.owner || "Someone";
+        const task = item.task || item.task_text || item.text || "do something";
+        li.innerText = `${person} should ${task}`;
+      }
+      ul.appendChild(li);
+    });
+
+    actionItemsContainer.appendChild(ul);
+  }
+
+  // -----------------------
+  // Word count utilities
+  // -----------------------
+  function countWords(text) {
+    if (!text || text.trim() === "") return 0;
+    return text.trim().split(/\s+/).length;
+  }
+
+  function updateWordCounts() {
+    document.getElementById("summaryCount").innerText = countWords(summaryEl.innerText);
+    document.getElementById("transcriptCount").innerText = countWords(transcriptEl.innerText);
+
+    let actionText = "";
+    document.querySelectorAll("#actionItems li").forEach(li => { actionText += " " + li.innerText; });
+    document.getElementById("actionCount").innerText = countWords(actionText);
+  }
+
+  // -----------------------
+  // PDF download
+  // -----------------------
+  downloadBtn.addEventListener("click", () => {
+    const summary = summaryEl.innerText.trim();
+    const transcript = transcriptEl.innerText.trim();
+    const actionItems = Array.from(document.querySelectorAll("#actionItems li")).map(li => li.innerText).join("\n");
+
+    const content = `
+      <div style="font-family:Inter, Arial; padding:20px;">
+        <h1 style="text-align:center">NLP Meeting Summary</h1>
+        <h2>Summary</h2>
+        <p style="white-space:pre-wrap">${escapeHtml(summary)}</p>
+        <h2>Transcript</h2>
+        <p style="white-space:pre-wrap">${escapeHtml(transcript)}</p>
+        <h2>Action Items</h2>
+        <ul>${actionItems.split("\n").map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+      </div>
+    `;
+
+    const opt = { margin:10, filename: "Meeting_Summary.pdf", html2canvas:{scale:2}, jsPDF:{unit:"mm", format:"a4"} };
+    html2pdf().from(content).set(opt).save();
+  });
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // -----------------------
+  // Loading skeleton helpers
+  // -----------------------
+  function showLoading(enabled) {
+    // show/hide skeleton styles on wrappers
+    const className = "content-loading";
+    if (enabled) {
+      summaryWrap && summaryWrap.classList.add(className);
+      transcriptWrap && transcriptWrap.classList.add(className);
+    } else {
+      summaryWrap && summaryWrap.classList.remove(className);
+      transcriptWrap && transcriptWrap.classList.remove(className);
+    }
+  }
+
+  // -----------------------
+  // Floating AI Bot behaviour
+  // -----------------------
+  aiBot.addEventListener("click", () => {
+    // Simple quick action: open small compose prompt
+    const prompt = prompt("Ask the meeting summarizer (example: 'List action items'):");
+    if (!prompt) return;
+
+    // Quick local simulation: if "action" keyword, show a fake quick reply while waiting for backend
+    showLoading(true);
+    setTimeout(() => {
+      // In production, send to backend endpoint; here we simulate
+      updateDisplayPartial({ summary: "Quick AI reply: (simulated) " + prompt, transcript: lastTranscript });
+      showLoading(false);
+    }, 900);
+  });
+
+  // initial word counts
+  updateWordCounts();
+});
+
+  </script>
+</body>
+</html>

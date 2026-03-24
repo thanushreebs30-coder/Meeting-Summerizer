@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NLP Meeting Summarizer — Home</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    :root{
+      --bg:#f5f2ee;--card:rgba(255,255,255,0.9);--muted:#6b6b6b;--accent1:#8e2de2;--accent2:#00eaff;--glass-border:rgba(255,255,255,0.6);--text:#1b1b1b;
+    }
+    [data-theme="dark"]{
+      --bg:#0b0b10;--card:rgba(18,18,20,0.75);--muted:#9aa0a6;--glass-border:rgba(255,255,255,0.06);--text:#eef0f2;
+    }
+    body{
+      background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;margin:0;overflow-x:hidden;position:relative;
+      transition:.35s ease;
+    }
+
+    /* Topbar */
+    .topbar{position:sticky;top:0;z-index:50;padding:14px 0;background:linear-gradient(180deg,rgba(255,255,255,0.7),rgba(255,255,255,0.45));backdrop-filter:blur(6px);} 
+    [data-theme="dark"] .topbar{background:linear-gradient(180deg,rgba(12,12,14,0.6),rgba(12,12,14,0.35));}
+    .logo-circle{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:white;}
+    .btn-neon{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;border:none;padding:8px 14px;border-radius:10px;font-weight:600;}
+
+    /* Blobs */
+    .blob{position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(120px);opacity:.55;z-index:-1;animation:float 10s infinite alternate ease-in-out;} 
+    .blob-1{top:-100px;left:-120px;background:radial-gradient(circle,#d6b4ff,#ad80ff);} 
+    .blob-2{top:180px;right:-120px;background:radial-gradient(circle,#ffb07c,#ff8f50);} 
+    .blob-3{bottom:-160px;left:20%;background:radial-gradient(circle,#fff199,#f4d84a);} 
+    @keyframes float{to{transform:translate(40px,60px);}}
+
+    /* Hero */
+    .hero-title{font-size:2.8rem;font-weight:800;animation:fadeIn 1.2s;} 
+    .hero-sub{font-size:1.2rem;color:var(--muted);animation:fadeIn 1.6s;} 
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+    /* Cards */
+    .glass{background:var(--card);border:1px solid var(--glass-border);border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(13,13,13,0.1);transition:.2s;} 
+    .glass:hover{transform:translateY(-6px);}
+    .feature-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent1),var(--accent2));color:white;}
+
+    /* AI Bot */
+    .ai-bot{position:fixed;right:26px;bottom:28px;width:66px;height:66px;border-radius:16px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;cursor:pointer;animation:bob 4s infinite ease-in-out;}
+    @keyframes bob{0%{transform:translateY(0);}50%{transform:translateY(-10px);}100%{transform:translateY(0);}}
+
+    /* Team cards */
+    .team-card{background:var(--card);padding:20px;border-radius:14px;text-align:center;border:1px solid var(--glass-border);} 
+    .team-img{width:90px;height:90px;border-radius:50%;background:#ccc;margin:auto;margin-bottom:10px;}
+
+    footer{text-align:center;padding:30px;color:var(--muted);margin-top:40px;}
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- NAVBAR -->
+  <header class="topbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <div class="logo-circle">AI</div>
+        <div class="ms-3">
+          <div class="fw-bold">NLP Meeting Summarizer</div>
+          <div style="font-size:.85rem;color:var(--muted)">Real-time Meeting Intelligence</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+  <a href="folder/final.pptx" class="btn-neon" target="_blank">View PPT</a>
+
+  <a href="folder/finalreport.pdf" class="btn-neon" target="_blank">
+    View Report
+  </a>
+
+  <a href="folder/final.pdf" class="btn-neon" target="_blank">View Paper</a>
+
+  <a href="main1.html" class="btn-neon" target="_blank">Open App</a>
+</div>
+
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="container text-center py-5">
+    <h1 class="hero-title">Transform Your Meetings Into Actionable Insights</h1>
+    <p class="hero-sub mt-3">AI-powered transcription, summarization & action extraction—instantly.</p>
+    <a href="main1.html" class="btn-neon mt-3">Launch Summarizer</a>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="container mt-5">
+    <h2 class="section-title text-center mb-4">Key Features</h2>
+    <div class="row g-4">
+      <div class="col-lg-4"><div class="glass h-100"><div class="feature-icon mb-3">🎤</div><h4>Speech-to-Text</h4><p>Accurate transcription using Whisper AI.</p></div></div>
+      <div class="col-lg-4"><div class="glass h-100"><div class="feature-icon mb-3">🧠</div><h4>AI Summaries</h4><p>Concise summaries using transformer models.</p></div></div>
+      <div class="col-lg-4"><div class="glass h-100"><div class="feature-icon mb-3">📌</div><h4>Action Items</h4><p>Detect tasks, owners & deadlines.</p></div></div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section class="container mt-5">
+    <h2 class="section-title text-center mb-4">How It Works</h2>
+    <div class="glass"><pre>AUDIO → TRANSCRIBE (Whisper) → CLEAN → SUMMARIZE (T5) → EXTRACT ACTIONS</pre></div>
+  </section>
+
+  <!-- TEAM SECTION -->
+  <section class="container mt-5">
+    <h2 class="section-title text-center mb-4">Meet The Team</h2>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-3"><div class="team-card"><div class="team-img"></div><h5>Lekhana R</h5><p class="text-muted">...</p></div></div>
+      <div class="col-md-3"><div class="team-card"><div class="team-img"></div><h5>Nishath Anjum</h5><p class="text-muted">...</p></div></div>
+      <div class="col-md-3"><div class="team-card"><div class="team-img"></div><h5>Syed saqeeb</h5><p class="text-muted">...</p></div></div>
+      <div class="col-md-3"><div class="team-card"><div class="team-img"></div><h5>Thanushree B S</h5><p class="text-muted">...</p></div></div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    © 2025 Meeting Summarizer Project — Built with AI
+  </footer>
+
+  <!-- AI BOT -->
+  <div class="ai-bot" title="Ask AI">💬</div>
+
+</body>
+</html>
